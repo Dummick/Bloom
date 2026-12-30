@@ -80,7 +80,7 @@ body {
 }
 
 /* =========================================================
-   FLOWING NON-REPETITIVE WILDLIFE CINEMA BACKDROP + CANVAS
+   REAL HD LIVE-ACTION WILDLIFE & NATURE VIDEO CINEMA
    ========================================================= */
 .nature-backdrop {
   position: fixed;
@@ -88,105 +88,82 @@ body {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #0b1e12;
+  background: #08180e;
 }
 
-.nature-photo-bg {
+.nature-poster-fallback {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
   object-fit: cover;
-  object-position: center 54%;
-  opacity: 0;
-  filter: saturate(1.22) contrast(1.04) brightness(1.02);
-  transition: opacity 3.4s ease-in-out;
-  will-change: opacity, transform;
+  object-position: center 50%;
+  filter: saturate(1.18) contrast(1.03) brightness(0.98);
+  transition: opacity 1.6s ease-in-out;
+  z-index: 0;
 }
 
-.nature-photo-bg.is-active {
+.nature-poster-fallback.is-visible {
   opacity: 1;
 }
 
-/* 6 distinct continuous cinema camera moves so shots always flow organically */
-.cam-pan-right {
-  animation: camPanRight 26s linear forwards;
+.nature-poster-fallback.is-hidden {
+  opacity: 0;
 }
 
-.cam-pan-left {
-  animation: camPanLeft 26s linear forwards;
+.nature-video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0;
+  filter: saturate(1.14) contrast(1.04) brightness(0.98);
+  transition: opacity 1.8s ease-in-out;
+  will-change: opacity;
+  z-index: 1;
+  background: transparent;
 }
 
-.cam-zoom-in {
-  animation: camZoomIn 26s ease-out forwards;
-}
-
-.cam-zoom-out {
-  animation: camZoomOut 26s ease-out forwards;
-}
-
-.cam-drift-up {
-  animation: camDriftUp 26s linear forwards;
-}
-
-.cam-drift-diag {
-  animation: camDriftDiag 26s linear forwards;
-}
-
-@keyframes camPanRight {
-  0% { transform: scale(1.08) translate3d(-2.8%, 0, 0); }
-  100% { transform: scale(1.12) translate3d(2.8%, -0.6%, 0); }
-}
-
-@keyframes camPanLeft {
-  0% { transform: scale(1.08) translate3d(2.8%, -0.4%, 0); }
-  100% { transform: scale(1.12) translate3d(-2.8%, 0.5%, 0); }
-}
-
-@keyframes camZoomIn {
-  0% { transform: scale(1.01) translate3d(0, 0.8%, 0); }
-  100% { transform: scale(1.14) translate3d(-1.2%, -1%, 0); }
-}
-
-@keyframes camZoomOut {
-  0% { transform: scale(1.14) translate3d(1%, -0.8%, 0); }
-  100% { transform: scale(1.02) translate3d(-1%, 0.6%, 0); }
-}
-
-@keyframes camDriftUp {
-  0% { transform: scale(1.07) translate3d(-0.8%, 2.2%, 0); }
-  100% { transform: scale(1.11) translate3d(0.8%, -2.2%, 0); }
-}
-
-@keyframes camDriftDiag {
-  0% { transform: scale(1.06) translate3d(-2.4%, 1.6%, 0); }
-  100% { transform: scale(1.13) translate3d(2.2%, -1.8%, 0); }
+.nature-video-layer.is-active {
+  opacity: 1;
+  z-index: 2;
 }
 
 .nature-sun-wash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.22) 100%);
+  z-index: 3;
+  background: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.22) 100%);
 }
 
 .wildlife-motion-canvas {
   position: absolute;
   inset: 0;
+  z-index: 4;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-/* Tiny clear glass wildlife switcher bubble in top-right */
-.scene-float-bubble {
+/* Tiny clear transparent glass live-video controller bubble in top-right */
+.scene-float-cluster {
   position: fixed;
   top: 14px;
   right: 16px;
   z-index: 40;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
+}
+
+.scene-float-bubble,
+.scene-float-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 6px 13px;
   border-radius: var(--radius-pill);
   background: rgba(10, 24, 16, 0.2);
   backdrop-filter: blur(4px);
@@ -199,22 +176,61 @@ body {
   transition: background-color 0.16s ease, transform 0.12s ease;
 }
 
-.scene-float-bubble:hover {
+.scene-float-bubble {
+  padding: 6px 13px;
+}
+
+.scene-float-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.scene-float-bubble:hover,
+.scene-float-icon-btn:hover {
   background: rgba(16, 40, 26, 0.36);
   transform: translateY(-1px);
 }
 
+.scene-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5ce085;
+  box-shadow: 0 0 8px rgba(92, 224, 133, 0.9);
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+.scene-live-dot.is-paused {
+  background: #ffe08a;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
 @media (max-width: 640px) {
-  .scene-float-bubble {
+  .scene-float-cluster {
     top: 10px;
     right: 10px;
+  }
+
+  .scene-float-bubble {
     font-size: 0.7rem;
     padding: 5px 10px;
+  }
+
+  .scene-float-icon-btn {
+    width: 28px;
+    height: 28px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nature-photo-bg {
+  .scene-live-dot {
     animation: none !important;
   }
 }
