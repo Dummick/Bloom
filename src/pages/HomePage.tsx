@@ -201,36 +201,8 @@ export function HomePage({
         </div>
       </header>
 
-      {/* Active Activity & Live Timer Hero nestled in forest & stream scenery */}
+      {/* Active Activity & Live Timer Hero floating over the lush forest & stream */}
       <section className={`timer-hero ${activeSession ? '' : 'idle'}`} aria-label="Current activity timer">
-        <svg
-          className="timer-hero-scenery"
-          viewBox="0 0 900 220"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
-          {/* Soft pine treeline silhouette */}
-          <g opacity={activeSession ? '0.18' : '0.12'}>
-            <path d="M24 220 L58 128 L92 220 Z" fill={activeSession ? '#DCECE3' : '#2E5339'} />
-            <path d="M68 220 L94 148 L120 220 Z" fill={activeSession ? '#A6C4AA' : '#4D7C5B'} />
-            <path d="M760 220 L798 118 L836 220 Z" fill={activeSession ? '#DCECE3' : '#2E5339'} />
-            <path d="M815 220 L846 142 L877 220 Z" fill={activeSession ? '#A6C4AA' : '#4D7C5B'} />
-          </g>
-          {/* Winding sparkling stream ribbon across bottom edge */}
-          <path
-            d="M0 198 Q180 170 390 196 T790 184 L900 176 L900 220 L0 220 Z"
-            fill={activeSession ? 'rgba(130, 193, 209, 0.2)' : 'rgba(93, 156, 176, 0.16)'}
-          />
-          <path
-            className="stream-ripple"
-            d="M30 206 Q200 186 410 206 T860 194"
-            stroke={activeSession ? 'rgba(231, 245, 248, 0.35)' : 'rgba(255, 255, 255, 0.65)'}
-            strokeWidth="2.5"
-            strokeDasharray="24 32"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </svg>
 
         <div className="stack-sm" style={{ flex: '1 1 280px' }}>
           <div className="row-gap">

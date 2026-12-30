@@ -202,50 +202,33 @@ export function WorldPage({
       </div>
 
       <div className="world-layout">
-        {/* Interactive Nature Archipelago Scene */}
+        {/* Photorealistic Interactive Forest Island & Waterfall Archipelago */}
         <section className="world-stage" aria-label="Interactive island archipelago">
-          {/* Atmospheric background SVG: distant mountains, sunlight, water ripples, trails */}
-          <svg
-            viewBox="0 0 900 560"
-            preserveAspectRatio="xMidYMid slice"
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+          <img
+            src="/bloom-world-island.jpg"
+            alt="Vibrant emerald forest island with waterfall and surrounding lake islands"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'saturate(1.2) contrast(1.04)',
+              pointerEvents: 'none',
+            }}
+          />
+          <div
             aria-hidden="true"
-          >
-            <defs>
-              <radialGradient id="sunGlow" cx="78%" cy="14%" r="36%">
-                <stop offset="0%" stopColor="#FFF7DC" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#FFF7DC" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="900" height="560" fill="url(#sunGlow)" />
-            {/* Distant misty mountain ridge */}
-            <path
-              d="M0 155 Q120 82 250 132 T530 112 T760 138 L900 108 L900 200 L0 200 Z"
-              fill="#A8C5BE"
-              opacity="0.55"
-            />
-            <path
-              d="M0 175 Q180 120 340 158 T680 144 L900 156 L900 220 L0 220 Z"
-              fill="#92B5B3"
-              opacity="0.45"
-            />
-            {/* Soft clouds */}
-            <ellipse cx="190" cy="64" rx="54" ry="16" fill="#FCF9F2" opacity="0.7" />
-            <ellipse cx="222" cy="58" rx="34" ry="13" fill="#FCF9F2" opacity="0.78" />
-            <ellipse cx="670" cy="78" rx="60" ry="15" fill="#FCF9F2" opacity="0.65" />
-            {/* Dotted water trails connecting islands */}
-            <path
-              d="M180 155 Q310 210 450 280 M720 150 Q590 210 450 280 M170 420 Q310 355 450 280 M730 415 Q590 355 450 280"
-              stroke="rgba(252,249,242,0.42)"
-              strokeWidth="2.5"
-              strokeDasharray="6 8"
-              fill="none"
-            />
-            {/* Water shimmer lines */}
-            <path d="M90 300 H155 M730 295 H810 M380 490 H500 M590 225 H650" stroke="rgba(252,249,242,0.4)" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background:
+                'radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 42%, rgba(12, 42, 24, 0.28) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
 
-          {/* Centerpiece: User's Personal Island */}
+          {/* Centerpiece: Interactive Sunlit Meadow Clearing on Your Real Emerald Island */}
           <div
             role="button"
             tabIndex={0}
@@ -262,73 +245,27 @@ export function WorldPage({
             style={{
               position: 'absolute',
               left: '50%',
-              top: '51%',
+              top: '50%',
               transform: 'translate(-50%, -50%)',
-              width: 'min(360px, 74%)',
-              aspectRatio: '1.22 / 1',
+              width: 'min(420px, 76%)',
+              aspectRatio: '1.3 / 1',
+              borderRadius: '44%',
+              border: selectedId === 'self' ? '2.5px dashed rgba(255, 252, 235, 0.85)' : '2px solid transparent',
+              boxShadow: selectedId === 'self' ? '0 0 28px rgba(255, 252, 235, 0.25)' : 'none',
               cursor: panelTab === 'decorate' && movingItemId ? 'crosshair' : 'pointer',
               zIndex: 10,
             }}
           >
-            {/* Island Terrain SVG with lush meadow, winding stream, and sunlit path */}
-            <svg viewBox="0 0 360 295" style={{ width: '100%', height: '100%', overflow: 'visible' }} aria-hidden="true">
-              {/* Water foam halo */}
-              <ellipse cx="180" cy="172" rx="164" ry="104" fill="rgba(252,249,242,0.34)" />
-              {/* Rocky earth underside */}
-              <path
-                d="M28 164 C32 238, 114 268, 180 268 C246 268, 328 238, 332 164 Z"
-                fill="#8A6A4E"
-              />
-              {/* Main lush grass meadow */}
-              <ellipse cx="180" cy="154" rx="154" ry="96" fill="#689864" />
-              <ellipse cx="176" cy="146" rx="134" ry="78" fill="#7EAE76" />
-              {/* Winding sparkling island brook flowing into the cove */}
-              <path
-                d="M210 66 C198 96, 224 126, 206 156 C188 184, 218 214, 236 244"
-                stroke="#63A3B6"
-                strokeWidth="16"
-                strokeLinecap="round"
-                fill="none"
-                opacity="0.88"
-              />
-              <path
-                className="stream-ripple"
-                d="M210 68 C198 98, 224 126, 206 156 C188 184, 218 214, 236 242"
-                stroke="#E4F4F7"
-                strokeWidth="3"
-                strokeDasharray="12 16"
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Winding sunlit dirt path */}
-              <path
-                d="M96 198 Q144 164 184 168 T248 134"
-                stroke="#DFCAA7"
-                strokeWidth="14"
-                strokeLinecap="round"
-                fill="none"
-                opacity="0.72"
-              />
-              {selectedId === 'self' && (
-                <ellipse
-                  cx="180"
-                  cy="158"
-                  rx="168"
-                  ry="108"
-                  fill="none"
-                  stroke="#FCF9F2"
-                  strokeWidth="3"
-                  strokeDasharray="8 7"
-                />
-              )}
-            </svg>
-
-            {/* Placed Decorations on Personal Island */}
+            {/* Placed Decorations right on the real sunlit meadow clearing */}
             {placedItems.map((item) => (
               <div
                 key={item.id}
                 className={`decor-spot ${panelTab === 'decorate' ? 'editable' : ''}`}
-                style={{ left: `${item.x}%`, top: `${item.y}%` }}
+                style={{
+                  left: `${item.x}%`,
+                  top: `${item.y}%`,
+                  filter: 'drop-shadow(0 6px 8px rgba(10, 32, 16, 0.45))',
+                }}
                 title={panelTab === 'decorate' ? `Click to reposition ${item.name}` : item.name}
                 onClick={(ev) => {
                   if (panelTab === 'decorate') {
@@ -337,21 +274,22 @@ export function WorldPage({
                   }
                 }}
               >
-                <DecorationSvg kind={item.icon} size={46} />
+                <DecorationSvg kind={item.icon} size={44} />
               </div>
             ))}
 
-            {/* User Avatar standing on island */}
+            {/* User Avatar standing in the island meadow */}
             <div
               style={{
                 position: 'absolute',
-                left: '50%',
-                top: '50%',
-                transform: 'translate(-50%, -58%)',
+                left: '48%',
+                top: '48%',
+                transform: 'translate(-50%, -54%)',
                 pointerEvents: 'none',
+                filter: 'drop-shadow(0 8px 12px rgba(10, 32, 16, 0.48))',
               }}
             >
-              <AvatarSvg avatar={profile.avatar} size={64} activityHint={publicActivityHint} />
+              <AvatarSvg avatar={profile.avatar} size={62} activityHint={publicActivityHint} />
             </div>
 
             {/* Island Title Pill */}
@@ -359,7 +297,7 @@ export function WorldPage({
               style={{
                 position: 'absolute',
                 left: '50%',
-                bottom: '-6px',
+                bottom: '4px',
                 transform: 'translateX(-50%)',
               }}
             >
@@ -370,7 +308,7 @@ export function WorldPage({
             </div>
           </div>
 
-          {/* Friends' Islands */}
+          {/* Friends' Islands anchored cleanly around the emerald lake archipelago */}
           {friends.slice(0, FRIEND_SLOTS.length).map((friend, idx) => {
             const slot = FRIEND_SLOTS[idx];
             const isSelected = selectedId === friend.id;
@@ -380,50 +318,50 @@ export function WorldPage({
                 id={`friend-island-${friend.id}`}
                 type="button"
                 className={`island-node ${isSelected ? 'selected' : ''}`}
-                style={{ left: slot.left, top: slot.top, width: 138 }}
+                style={{ left: slot.left, top: slot.top, zIndex: 12 }}
                 onClick={() => {
                   setSelectedId(friend.id);
                   if (panelTab === 'decorate') setPanelTab('inspect');
                 }}
               >
-                <div className="island-ring" />
-                <div style={{ position: 'relative', width: 138, height: 102 }}>
-                  <svg viewBox="0 0 140 100" style={{ width: '100%', height: '100%' }} aria-hidden="true">
-                    <ellipse cx="70" cy="64" rx="58" ry="29" fill="rgba(252,249,242,0.3)" />
-                    <path d="M18 60 C22 86, 52 94, 70 94 C88 94, 118 86, 122 60 Z" fill="#8A6A4E" />
-                    <ellipse cx="70" cy="56" rx="54" ry="27" fill="#77A371" />
-                  </svg>
-                  <div
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '8px 12px',
+                    borderRadius: 20,
+                    background: isSelected
+                      ? 'rgba(28, 92, 47, 0.92)'
+                      : 'rgba(250, 253, 247, 0.88)',
+                    backdropFilter: 'blur(10px)',
+                    border: isSelected
+                      ? '2px solid #fff9d6'
+                      : '1.5px solid rgba(255, 255, 255, 0.72)',
+                    boxShadow: '0 8px 22px rgba(10, 32, 16, 0.34)',
+                  }}
+                >
+                  <AvatarSvg
+                    avatar={friend.avatar}
+                    size={46}
+                    activityHint={friend.currentActivityName}
+                  />
+                  <span
                     style={{
-                      position: 'absolute',
-                      left: '26%',
-                      top: '22%',
-                      transform: 'translate(-50%, -25%)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      color: isSelected ? '#ffffff' : 'var(--forest-900)',
+                      whiteSpace: 'nowrap',
                     }}
                   >
-                    <DecorationSvg kind={friend.decorations[0] || 'tent'} size={34} />
-                  </div>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '64%',
-                      top: '30%',
-                      transform: 'translate(-50%, -40%)',
-                    }}
-                  >
-                    <AvatarSvg
-                      avatar={friend.avatar}
-                      size={44}
-                      activityHint={friend.currentActivityName}
-                    />
-                  </div>
+                    {friend.currentActivityName ? <span className="live-dot" /> : null}
+                    {friend.name.split(' ')[0]}
+                  </span>
                 </div>
-                <span className="island-label" style={{ marginTop: -8 }}>
-                  {friend.currentActivityName ? (
-                    <span className="live-dot" />
-                  ) : null}
-                  {friend.name.split(' ')[0]}
-                </span>
               </button>
             );
           })}
