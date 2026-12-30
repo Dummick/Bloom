@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Bloom user identity, timezone, avatar customization, privacy settings, and progression summary.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 200 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "totalXp": { "type": "number" },
+        "level": { "type": "number" },
+        "avatar": { "type": "object" },
+        "privacy": { "type": "object" },
+        "calendarConnected": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["displayName", "timezone", "totalXp", "level", "privacy"]
+    },
+    "ActivityCategory": {
+      "title": "Activity Category",
+      "description": "Customizable activity category used for tracking sessions and analytics.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 40 },
+        "icon": { "type": "string", "maxLength": 32 },
+        "color": { "type": "string", "maxLength": 16, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "dailyGoalMinutes": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["name", "icon", "color", "isDefault", "sortOrder"]
+    },
+    "ActivitySession": {
+      "title": "Activity Session",
+      "description": "Timestamped activity tracking record; active session has endTime = null.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 200 },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "isManual": { "type": "boolean" },
+        "xpAwarded": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["categoryId", "startTime", "isManual", "xpAwarded"]
+    },
+    "DailyIntention": {
+      "title": "Daily Intention",
+      "description": "Optional daily priorities, reflection, and imported private calendar commitments keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "priorities": { "type": "array" },
+        "calendarEvents": { "type": "array" },
+        "reflection": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["dateKey", "priorities", "calendarEvents"]
+    },
+    "Mission": {
+      "title": "Mission",
+      "description": "Daily or weekly habit mission with configurable target and idempotent claim tracking.",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "pattern": "^(daily|weekly)$" },
+        "periodKey": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "metricType": { "type": "string", "maxLength": 40 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "targetValue": { "type": "number" },
+        "xpReward": { "type": "number" },
+        "cosmeticRewardId": { "type": "string", "maxLength": 64 },
+        "claimed": { "type": "boolean" },
+        "claimedAt": { "type": "string" }
+      },
+      "required": ["scope", "periodKey", "title", "metricType", "targetValue", "xpReward", "claimed"]
+    },
+    "XpTransaction": {
+      "title": "XP Transaction",
+      "description": "Append-only auditable XP ledger entry preventing duplicate reward claims.",
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "maxLength": 32 },
+        "sourceId": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 160 },
+        "weekKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["source", "sourceId", "amount", "reason", "weekKey", "createdAt"]
+    },
+    "CosmeticItem": {
+      "title": "Cosmetic Inventory Item",
+      "description": "Island decoration or avatar cosmetic item with unlock state and placement coordinates.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "kind": { "type": "string", "pattern": "^(island|avatar|trophy)$" },
+        "slot": { "type": "string", "maxLength": 32 },
+        "icon": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 160 },
+        "unlocked": { "type": "boolean" },
+        "equipped": { "type": "boolean" },
+        "placed": { "type": "boolean" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "unlockHint": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["name", "kind", "slot", "unlocked", "equipped", "placed"]
+    },
+    "WorldFriend": {
+      "title": "World Friend Island",
+      "description": "Friend island in Bloom World with privacy-controlled status and encouragement counter.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "handle": { "type": "string", "maxLength": 40 },
+        "level": { "type": "number" },
+        "weeklyXp": { "type": "number" },
+        "shareWeeklyXp": { "type": "boolean" },
+        "shareLiveStatus": { "type": "boolean" },
+        "statusMode": { "type": "string", "pattern": "^(online|hidden|offline)$" },
+        "currentActivityName": { "type": "string", "maxLength": 40 },
+        "islandTheme": { "type": "string", "maxLength": 32 },
+        "encouragementsCount": { "type": "number" },
+        "isSample": { "type": "boolean" }
+      },
+      "required": ["name", "handle", "level", "weeklyXp", "shareWeeklyXp", "shareLiveStatus", "statusMode"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Milestone badge evaluated from real tracked sessions and habits.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 160 },
+        "icon": { "type": "string", "maxLength": 32 },
+        "metric": { "type": "string", "maxLength": 40 },
+        "target": { "type": "number" },
+        "xpReward": { "type": "number" },
+        "unlocked": { "type": "boolean" },
+        "unlockedAt": { "type": "string" }
+      },
+      "required": ["title", "description", "metric", "target", "xpReward", "unlocked"]
+    }
+  },
+  "firestore": {
+    "/profiles/{profileId}": {
+      "schema": "UserProfile",
+      "description": "User profile, avatar configuration, timezone, and privacy preferences."
+    },
+    "/categories/{categoryId}": {
+      "schema": "ActivityCategory",
+      "description": "Starter and custom activity categories."
+    },
+    "/sessions/{sessionId}": {
+      "schema": "ActivitySession",
+      "description": "Tracked activity sessions with UTC timestamps."
+    },
+    "/intentions/{dateKey}": {
+      "schema": "DailyIntention",
+      "description": "Daily priorities, reflections, and private imported calendar commitments."
+    },
+    "/missions/{missionId}": {
+      "schema": "Mission",
+      "description": "Daily and weekly missions with idempotent claim state."
+    },
+    "/xp_transactions/{txId}": {
+      "schema": "XpTransaction",
+      "description": "Append-only auditable XP ledger."
+    },
+    "/inventory/{itemId}": {
+      "schema": "CosmeticItem",
+      "description": "Island decorations, avatar cosmetics, and weekly podium trophies."
+    },
+    "/world_friends/{friendId}": {
+      "schema": "WorldFriend",
+      "description": "Friend islands in Bloom World and weekly leaderboard participants."
+    },
+    "/achievements/{achievementId}": {
+      "schema": "Achievement",
+      "description": "Milestone achievements and unlock status."
+    }
+  }
+}

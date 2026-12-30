@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Assumed Data Model (Bloom — Backend-Managed via Firebase Admin SDK):
+// - Collection profiles (ID: "default") -> displayName: string (<= 60), bio: string (<= 200), timezone: string (<= 64), totalXp: number, level: number, calendarConnected: bool, avatar: map, privacy: map, createdAt/updatedAt: string
+// - Collection categories (ID: slug) -> name: string (<= 40), icon: string (<= 32), color: string (hex), dailyGoalMinutes: number, isDefault: bool, sortOrder: number
+// - Collection sessions (ID: auto) -> categoryId: string, note: string (<= 200), startTime: string, endTime: string|null, isManual: bool, xpAwarded: number, createdAt/updatedAt: string
+// - Collection intentions (ID: YYYY-MM-DD) -> dateKey: string, priorities: list (<= 8), calendarEvents: list (<= 25), reflection: string (<= 500), updatedAt: string
+// - Collection missions (ID: scope-period-key) -> scope: "daily"|"weekly", periodKey: string, title: string, description: string, metricType: string, categoryId: string, targetValue: number, xpReward: number, cosmeticRewardId: string, claimed: bool, claimedAt: string
+// - Collection xp_transactions (ID: source-sourceId) -> source: string, sourceId: string, amount: number, reason: string, weekKey: string, createdAt: string
+// - Collection inventory (ID: item slug) -> name: string, kind: "island"|"avatar"|"trophy", slot: string, icon: string, description: string, unlocked: bool, equipped: bool, placed: bool, x: number, y: number
+// - Collection world_friends (ID: friend slug/auto) -> name: string, handle: string, level: number, weeklyXp: number, shareWeeklyXp: bool, shareLiveStatus: bool, statusMode: "online"|"hidden"|"offline", currentActivityName: string, islandTheme: string, decorations: list, avatar: map, encouragementsCount: number, isSample: bool
+// - Collection achievements (ID: ach slug) -> title: string, description: string, icon: string, metric: string, target: number, xpReward: number, unlocked: bool, claimed: bool, unlockedAt: string
+//
+// Access Matrix:
+// All 9 collections are exclusively owned and accessed by the trusted Express backend (server.js)
+// via the Firebase Admin SDK, which enforces schema validation, overlap checks, anti-exploit XP caps,
+// idempotent mission/achievement transactions, and friend privacy projections.
+// Direct browser/client SDK access to Firestore is denied across every collection and document:
+// - /profiles/{profileId}: get/list/create/update/delete -> server-only (client denied)
+// - /categories/{categoryId}: get/list/create/update/delete -> server-only (client denied)
+// - /sessions/{sessionId}: get/list/create/update/delete -> server-only (client denied)
+// - /intentions/{dateKey}: get/list/create/update/delete -> server-only (client denied)
+// - /missions/{missionId}: get/list/create/update/delete -> server-only (client denied)
+// - /xp_transactions/{txId}: get/list/create/update/delete -> server-only (client denied)
+// - /inventory/{itemId}: get/list/create/update/delete -> server-only (client denied)
+// - /world_friends/{friendId}: get/list/create/update/delete -> server-only (client denied)
+// - /achievements/{achievementId}: get/list/create/update/delete -> server-only (client denied)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{profileId} {
+      allow read, write: if false;
+    }
+
+    match /categories/{categoryId} {
+      allow read, write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /intentions/{dateKey} {
+      allow read, write: if false;
+    }
+
+    match /missions/{missionId} {
+      allow read, write: if false;
+    }
+
+    match /xp_transactions/{txId} {
+      allow read, write: if false;
+    }
+
+    match /inventory/{itemId} {
+      allow read, write: if false;
+    }
+
+    match /world_friends/{friendId} {
+      allow read, write: if false;
+    }
+
+    match /achievements/{achievementId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

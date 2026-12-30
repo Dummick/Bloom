@@ -1,0 +1,73 @@
+import {
+  BookOpen,
+  Briefcase,
+  CalendarDays,
+  CheckCircle2,
+  Coffee,
+  Compass,
+  Flower2,
+  Footprints,
+  Gamepad2,
+  Heart,
+  Home,
+  Leaf,
+  Moon,
+  Music,
+  Palette,
+  Palmtree,
+  Sparkles,
+  Sprout,
+  Sun,
+  Trees,
+  Users,
+  Utensils,
+} from 'lucide-react';
+
+const ICON_MAP: Record<string, typeof Leaf> = {
+  BookOpen,
+  Briefcase,
+  Trees,
+  Moon,
+  Utensils,
+  Users,
+  Gamepad2,
+  Compass,
+  Sparkles,
+  Home,
+  Coffee,
+  Leaf,
+  Music,
+  Palette,
+  Heart,
+  Sprout,
+  Sun,
+  Footprints,
+  CheckCircle2,
+  Palmtree,
+  CalendarDays,
+  Flower2,
+};
+
+export const AVAILABLE_CATEGORY_ICONS = [
+  'BookOpen',
+  'Briefcase',
+  'Trees',
+  'Moon',
+  'Utensils',
+  'Users',
+  'Gamepad2',
+  'Compass',
+  'Sparkles',
+  'Home',
+  'Coffee',
+  'Leaf',
+  'Music',
+  'Palette',
+  'Heart',
+  'Sun',
+];
+
+export function CategoryIcon({ name, size = 18 }: { name: string; size?: number }) {
+  const Icon = ICON_MAP[name] || Leaf;
+  return <Icon size={size} aria-hidden="true" />;
+}
