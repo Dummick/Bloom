@@ -407,7 +407,7 @@ export function ProfilePage({
         <div className="stack-md">
           <section className="surface stack-sm" aria-label="Privacy settings">
             <div className="row-gap">
-              <Shield size={18} color="#2E5339" />
+              <Shield size={18} color="#9ff0b6" />
               <h2 style={{ fontSize: '1.2rem' }}>Privacy Controls</h2>
             </div>
             <p className="muted">

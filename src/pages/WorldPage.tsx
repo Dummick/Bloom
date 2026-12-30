@@ -164,9 +164,9 @@ export function WorldPage({
       <div className="surface-sage row-between" style={{ padding: '14px 18px' }}>
         <div className="row-gap">
           {profile.privacy.shareLiveStatus && profile.privacy.statusMode === 'online' ? (
-            <Eye size={18} color="#2E5339" />
+            <Eye size={18} color="#9ff0b6" />
           ) : (
-            <EyeOff size={18} color="#738479" />
+            <EyeOff size={18} color="rgba(214,242,222,0.78)" />
           )}
           <div>
             <strong style={{ fontSize: '0.92rem' }}>
@@ -333,13 +333,13 @@ export function WorldPage({
                     padding: '8px 12px',
                     borderRadius: 20,
                     background: isSelected
-                      ? 'rgba(28, 92, 47, 0.92)'
-                      : 'rgba(250, 253, 247, 0.88)',
+                      ? 'rgba(38, 146, 72, 0.85)'
+                      : 'rgba(10, 34, 18, 0.62)',
                     backdropFilter: 'blur(10px)',
                     border: isSelected
                       ? '2px solid #fff9d6'
-                      : '1.5px solid rgba(255, 255, 255, 0.72)',
-                    boxShadow: '0 8px 22px rgba(10, 32, 16, 0.34)',
+                      : '1.5px solid rgba(255, 255, 255, 0.42)',
+                    boxShadow: '0 8px 22px rgba(4, 18, 8, 0.38)',
                   }}
                 >
                   <AvatarSvg
@@ -354,7 +354,7 @@ export function WorldPage({
                       gap: 5,
                       fontSize: '0.78rem',
                       fontWeight: 700,
-                      color: isSelected ? '#ffffff' : 'var(--forest-900)',
+                      color: '#ffffff',
                       whiteSpace: 'nowrap',
                     }}
                   >

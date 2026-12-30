@@ -1,17 +1,30 @@
-export function NatureBackdrop() {
+import type { PageId } from '../types/bloom';
+
+const SCENES: { id: PageId; src: string; position: string }[] = [
+  { id: 'home', src: '/bg-home-forest.jpg', position: 'center 55%' },
+  { id: 'world', src: '/bg-world-island.jpg', position: 'center 60%' },
+  { id: 'missions', src: '/bg-missions-meadow.jpg', position: 'center 55%' },
+  { id: 'stats', src: '/bg-stats-lake.jpg', position: 'center 60%' },
+  { id: 'profile', src: '/bg-profile-grove.jpg', position: 'center 55%' },
+];
+
+export function NatureBackdrop({ activePage }: { activePage: PageId }) {
   return (
     <div className="nature-backdrop" aria-hidden="true">
-      {/* Real photorealistic lush emerald forest & rushing stream */}
-      <img
-        src="/forest-stream-bg.jpg"
-        alt=""
-        className="nature-photo-bg"
-      />
-      {/* Gentle sunlit depth & subtle animated water shimmer over the stream */}
+      {SCENES.map((scene) => (
+        <img
+          key={scene.id}
+          src={scene.src}
+          alt=""
+          className={`nature-photo-bg ${activePage === scene.id ? 'is-active' : ''}`}
+          style={{ objectPosition: scene.position }}
+        />
+      ))}
+
+      {/* Subtle sunlit depth & water shimmer without obscuring the wildlife */}
       <div className="nature-sun-wash" />
       <div className="nature-stream-shimmer" />
 
-      {/* Subtle sunlit pollen motes drifting gently through the sunbeams */}
       <div className="nature-motes">
         <span className="mote mote-1" />
         <span className="mote mote-2" />

@@ -136,7 +136,7 @@ export function StatsPage({ state, busy, onImportIcs, onDisconnectCalendar }: St
           ) : (
             <div className="row-gap" style={{ alignItems: 'center', gap: 22 }}>
               <svg width="160" height="160" viewBox="0 0 160 160" style={{ flexShrink: 0 }} aria-label="Category time donut chart">
-                <circle cx="80" cy="80" r={radius} fill="none" stroke="rgba(46,83,57,0.1)" strokeWidth="20" />
+                <circle cx="80" cy="80" r={radius} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="20" />
                 {report.categoryBreakdown.map((item) => {
                   const slice = (item.minutes / Math.max(1, report.totalMinutes)) * circumference;
                   const dashArray = `${slice} ${circumference}`;
@@ -157,10 +157,10 @@ export function StatsPage({ state, busy, onImportIcs, onDisconnectCalendar }: St
                     />
                   );
                 })}
-                <text x="80" y="76" textAnchor="middle" fill="#1D3525" fontSize="16" fontWeight="700">
+                <text x="80" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="16" fontWeight="700">
                   {formatMinutesShort(report.totalMinutes)}
                 </text>
-                <text x="80" y="95" textAnchor="middle" fill="#738479" fontSize="11">
+                <text x="80" y="95" textAnchor="middle" fill="rgba(218,244,226,0.82)" fontSize="11">
                   tracked
                 </text>
               </svg>
@@ -318,7 +318,7 @@ export function StatsPage({ state, busy, onImportIcs, onDisconnectCalendar }: St
             <h3 style={{ fontSize: '1rem' }}>Gentle Observations</h3>
             {report.observations.map((obs, idx) => (
               <div key={idx} className="row-gap" style={{ alignItems: 'flex-start', gap: 8 }}>
-                <Sparkles size={15} color="#4D7C5B" style={{ marginTop: 3, flexShrink: 0 }} />
+                <Sparkles size={15} color="#9ff0b6" style={{ marginTop: 3, flexShrink: 0 }} />
                 <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>{obs}</p>
               </div>
             ))}
@@ -329,7 +329,7 @@ export function StatsPage({ state, busy, onImportIcs, onDisconnectCalendar }: St
         <section className="surface stack-md" aria-label="Private calendar commitments">
           <div className="row-between">
             <div className="row-gap">
-              <Calendar size={20} color="#2E5339" />
+              <Calendar size={20} color="#9ff0b6" />
               <div>
                 <h2 style={{ fontSize: '1.2rem' }}>Calendar Commitments</h2>
                 <p className="muted">Read-only import · Never modifies your calendar or shares with friends.</p>

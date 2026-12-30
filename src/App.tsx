@@ -113,7 +113,7 @@ export function App() {
   if (loading) {
     return (
       <>
-        <NatureBackdrop />
+        <NatureBackdrop activePage={page} />
         <div
           style={{
             position: 'relative',
@@ -138,7 +138,7 @@ export function App() {
   if (!state) {
     return (
       <>
-        <NatureBackdrop />
+        <NatureBackdrop activePage={page} />
         <div
           style={{
             position: 'relative',
@@ -174,7 +174,7 @@ export function App() {
 
   return (
     <>
-      <NatureBackdrop />
+      <NatureBackdrop activePage={page} />
       <div className="bloom-shell">
         <Navigation
           activePage={page}

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
   Check,
+  ChevronDown,
+  ChevronUp,
   Edit3,
   Play,
   Plus,
   Square,
   Trash2,
+  X,
 } from 'lucide-react';
 import type {
   ActivityCategory,
@@ -18,7 +20,7 @@ import type {
 } from '../types/bloom';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { TactileActionButton } from '../components/TactileActionButton';
-import { playStartClick, playStopClick } from '../utils/sound';
+import { playSoftTap, playStartClick, playStopClick } from '../utils/sound';
 import {
   formatElapsedClock,
   formatMinutesShort,
@@ -57,22 +59,26 @@ export function HomePage({
   onUpdateSession,
   onDeleteSession,
   onSaveIntentions,
-  onNavigate,
 }: HomePageProps) {
-  const { profile, categories, activeSession, todaySegments, todayGaps, todayTotalMinutes, intentionsToday, missions } =
+  const { profile, categories, activeSession, todaySegments, todayGaps, todayTotalMinutes, intentionsToday } =
     state;
 
   const categoryMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
-  const activeCategory: ActivityCategory | undefined = activeSession
-    ? categoryMap.get(activeSession.categoryId)
-    : undefined;
+  const [selectedCategoryId, setSelectedCategoryId] = useState(
+    activeSession?.categoryId || categories[0]?.id || 'study'
+  );
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const currentCatId = activeSession ? activeSession.categoryId : selectedCategoryId;
+  const currentCategory: ActivityCategory | undefined =
+    categoryMap.get(currentCatId) || categories[0];
 
   const [liveNote, setLiveNote] = useState(activeSession?.note || '');
-  const [clickedTileId, setClickedTileId] = useState<string | null>(null);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [reflectionDraft, setReflectionDraft] = useState(intentionsToday.reflection || '');
 
-  // Manual / Edit modal state
+  // Manual / Edit / Trim modal state
   const [modalMode, setModalMode] = useState<'manual' | 'edit' | 'trim' | null>(null);
   const [editingSession, setEditingSession] = useState<ActivitySession | null>(null);
   const [formCategoryId, setFormCategoryId] = useState(categories[0]?.id || 'study');
@@ -84,13 +90,11 @@ export function HomePage({
   const longSessionLimitMs = activeSession?.categoryId === 'sleep' ? 12 * 3600 * 1000 : 6 * 3600 * 1000;
   const isUnusuallyLong = Boolean(activeSession && elapsedMs > longSessionLimitMs);
 
-  const dailyMissions = missions.filter((m) => m.scope === 'daily').slice(0, 3);
-
   const openManualModal = (prefillStart?: string, prefillEnd?: string) => {
     const now = new Date();
     const hourAgo = new Date(now.getTime() - 45 * 60 * 1000);
     setEditingSession(null);
-    setFormCategoryId(categories[0]?.id || 'study');
+    setFormCategoryId(currentCategory?.id || 'study');
     setFormStart(toLocalDateTimeInputValue(prefillStart || hourAgo.toISOString()));
     setFormEnd(toLocalDateTimeInputValue(prefillEnd || now.toISOString()));
     setFormNote('');
@@ -158,6 +162,7 @@ export function HomePage({
   };
 
   const handleTogglePriority = async (id: string) => {
+    playSoftTap();
     const next = intentionsToday.priorities.map((p) =>
       p.id === id ? { ...p, completed: !p.completed } : p
     );
@@ -169,7 +174,6 @@ export function HomePage({
     await onSaveIntentions(next, reflectionDraft);
   };
 
-  // Merge timeline items and gaps chronologically
   const timelineItems = useMemo(() => {
     const rows: Array<
       | { kind: 'segment'; data: (typeof todaySegments)[number] }
@@ -185,344 +189,288 @@ export function HomePage({
   }, [todaySegments, todayGaps]);
 
   return (
-    <div className="stack-lg">
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">Today&apos;s Meadow</h1>
-          <p className="page-subtitle">
-            Track what you actually do—calmly, accurately, and one tap away.
-          </p>
-        </div>
-        <div className="row-gap">
-          <span className="pill">
-            Tracked today: <strong>{formatMinutesShort(todayTotalMinutes)}</strong>
-          </span>
-          <span className="pill pill-amber">+{profile.todayXpEarned} XP today</span>
-        </div>
-      </header>
-
-      {/* Active Activity & Live Timer Hero floating over the lush forest & stream */}
-      <section className={`timer-hero ${activeSession ? '' : 'idle'}`} aria-label="Current activity timer">
-
-        <div className="stack-sm" style={{ flex: '1 1 280px' }}>
-          <div className="row-gap">
-            {activeSession ? (
-              <span
-                className="pill"
-                style={{ background: 'rgba(252,249,242,0.16)', color: '#FCF9F2' }}
-              >
-                <span className="live-dot" style={{ background: '#E9C46A' }} />
-                Active Session
-              </span>
-            ) : (
-              <span className="pill">Idle · Ready when you are</span>
-            )}
-            {activeSession && (
-              <span style={{ fontSize: '0.82rem', opacity: 0.85 }}>
-                Started at {formatTimeInTz(activeSession.startTime, profile.timezone)}
-              </span>
-            )}
-          </div>
-
-          <div className="row-gap" style={{ gap: 14, alignItems: 'center' }}>
-            {activeCategory && (
-              <span
-                className="category-dot"
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 14,
-                  background: activeCategory.color,
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                }}
-              >
-                <CategoryIcon name={activeCategory.icon} size={22} />
-              </span>
-            )}
-            <div>
-              <h2 style={{ fontSize: 'clamp(1.35rem, 2.5vw, 1.8rem)' }}>
-                {activeCategory ? activeCategory.name : 'Nothing running right now'}
-              </h2>
-              {!activeSession && (
-                <p className="muted">Press Start or tap any woodland activity tile below.</p>
-              )}
-            </div>
-          </div>
-
-          {activeSession && (
-            <input
-              type="text"
-              className="timer-note-input"
-              aria-label="Session note"
-              placeholder="Add an optional note for this session..."
-              value={liveNote}
-              onChange={(e) => setLiveNote(e.target.value)}
-              onBlur={() => {
-                if (liveNote !== (activeSession.note || '')) {
-                  void onUpdateSession(activeSession.id, { note: liveNote });
-                }
-              }}
-            />
-          )}
-        </div>
-
-        <div className="stack-sm" style={{ alignItems: 'flex-end', gap: 14 }}>
-          <div className="timer-clock" aria-live="off">
-            {activeSession ? formatElapsedClock(elapsedMs) : '00:00:00'}
-          </div>
-          <div className="row-gap">
-            {activeSession ? (
-              <TactileActionButton
-                id="btn-stop-timer"
-                variant="stop"
-                disabled={busy}
-                onClick={() => onStop({ note: liveNote })}
-              >
-                <Square size={17} fill="currentColor" />
-                Stop Activity
-              </TactileActionButton>
-            ) : (
-              <TactileActionButton
-                id="btn-quick-start-study"
-                variant="start"
-                disabled={busy}
-                onClick={() => onStartOrSwitch(categories[0]?.id || 'study')}
-              >
-                <Play size={18} fill="currentColor" />
-                Start {categories[0]?.name || 'Study'}
-              </TactileActionButton>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Unusually Long / Forgotten Timer Safeguard */}
-      {isUnusuallyLong && activeCategory && (
-        <div className="alert-banner" role="alert">
-          <div className="row-gap">
-            <AlertTriangle size={20} />
-            <div>
-              <strong>Long timer running ({activeCategory.name})</strong>
-              <p style={{ fontSize: '0.86rem' }}>
-                Forgot to stop it? You can trim the end time so your timeline stays accurate.
-              </p>
-            </div>
-          </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={openTrimModal}>
-            Trim &amp; Stop Timer
-          </button>
-        </div>
-      )}
-
-      {/* One-Tap Quick Activity Switcher */}
-      <section className="surface stack-md" aria-label="Quick switch activity">
-        <div className="row-between">
-          <div>
-            <h2 style={{ fontSize: '1.2rem' }}>Quick Switch Activity</h2>
-            <p className="muted">
-              One tap ends your current session cleanly and starts the next without overlap.
-            </p>
-          </div>
+    <div className="home-zen-stage">
+      {/* Minimal Open-Nature Focal Stage: Just the forest, deer, stream & ONE big satisfying transparent button */}
+      <section className="home-zen-center" aria-label="Activity timer">
+        {/* Subtle luminous activity selector pill floating over the forest */}
+        <div className="home-activity-picker-wrap">
           <button
-            id="btn-log-past-activity"
+            id="btn-activity-selector"
             type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => openManualModal()}
+            className="home-glass-pill"
+            onClick={() => {
+              playSoftTap();
+              setPickerOpen((o) => !o);
+            }}
           >
-            <Plus size={15} />
-            Log Past Activity
+            {activeSession && <span className="live-dot" style={{ background: '#8ef5a6' }} />}
+            <span
+              className="category-dot"
+              style={{ width: 24, height: 24, borderRadius: 8, background: currentCategory?.color || '#298748' }}
+            >
+              <CategoryIcon name={currentCategory?.icon || 'Leaf'} size={13} />
+            </span>
+            <span>{currentCategory?.name || 'Study'}</span>
+            <ChevronDown size={15} />
           </button>
-        </div>
 
-        <div className="category-grid">
-          {categories.map((cat) => {
-            const isCurrent = activeSession?.categoryId === cat.id;
-            const isClicked = clickedTileId === cat.id;
-            return (
-              <button
-                key={cat.id}
-                id={`quick-cat-${cat.id}`}
-                type="button"
-                disabled={busy}
-                className={`category-tile ${isCurrent ? 'active' : ''} ${isClicked ? 'just-clicked' : ''}`}
-                onClick={() => {
-                  setClickedTileId(cat.id);
-                  window.setTimeout(() => setClickedTileId((prev) => (prev === cat.id ? null : prev)), 190);
-                  if (isCurrent) {
-                    playStopClick();
-                    void onStop({ note: liveNote });
-                  } else {
-                    playStartClick();
-                    setLiveNote('');
-                    void onStartOrSwitch(cat.id);
-                  }
-                }}
-              >
-                <span
-                  className="category-dot"
-                  style={{ background: isCurrent ? 'rgba(255,255,255,0.22)' : cat.color }}
-                >
-                  <CategoryIcon name={cat.icon} size={17} />
-                </span>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {cat.name}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Bottom 2-column grid: Today's Timeline + Intentions & Daily Missions Preview */}
-      <div className="home-columns">
-        {/* Today's Timeline */}
-        <section className="surface stack-md" aria-label="Today's timeline">
-          <div className="row-between">
-            <div>
-              <h2 style={{ fontSize: '1.2rem' }}>Today&apos;s Timeline</h2>
-              <p className="muted">
-                Cross-midnight sessions split cleanly into each calendar day.
-              </p>
-            </div>
-            <span className="pill">{todaySegments.length} entries</span>
-          </div>
-
-          {timelineItems.length === 0 ? (
-            <div className="surface-sage stack-sm" style={{ textAlign: 'center', padding: '28px 18px' }}>
-              <strong style={{ color: 'var(--forest-900)' }}>A fresh canvas for today</strong>
-              <p className="muted">
-                Tap any activity above to start your first session, or log an earlier activity manually.
-              </p>
-            </div>
-          ) : (
-            <div className="timeline-list">
-              {timelineItems.map((row, idx) => {
-                if (row.kind === 'gap') {
-                  return (
-                    <div key={`gap-${idx}`} className="timeline-gap">
-                      <span>
-                        Untracked flexible time · {formatMinutesShort(row.data.durationMinutes)} (
-                        {formatTimeInTz(row.data.startTime, profile.timezone)} –{' '}
-                        {formatTimeInTz(row.data.endTime, profile.timezone)})
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => openManualModal(row.data.startTime, row.data.endTime)}
-                      >
-                        + Fill gap
-                      </button>
-                    </div>
-                  );
-                }
-
-                const seg = row.data;
-                const cat = categoryMap.get(seg.categoryId);
+          {pickerOpen && (
+            <div className="home-activity-popover" role="menu" aria-label="Choose activity">
+              {categories.map((cat) => {
+                const isSelected = cat.id === currentCatId;
                 return (
-                  <div key={`${seg.sessionId}-${seg.startMs}`} className="timeline-row">
-                    <div className="row-gap" style={{ minWidth: 0 }}>
-                      <span
-                        className="category-dot"
-                        style={{ background: cat?.color || '#558563' }}
-                      >
-                        <CategoryIcon name={cat?.icon || 'Leaf'} size={16} />
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="row-gap" style={{ gap: 6 }}>
-                          <strong>{cat?.name || seg.categoryId}</strong>
-                          {seg.isActive && <span className="pill">Live</span>}
-                          {seg.isManual && <span className="pill pill-muted">Manual</span>}
-                          {seg.isSplit && <span className="pill pill-river">Cross-midnight</span>}
-                        </div>
-                        <div className="muted" style={{ fontSize: '0.8rem' }}>
-                          {formatTimeInTz(seg.startTime, profile.timezone)} –{' '}
-                          {seg.isActive ? 'Now' : formatTimeInTz(seg.endTime, profile.timezone)}
-                          {seg.note ? ` · ${seg.note}` : ''}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="row-gap" style={{ gap: 6, flexShrink: 0 }}>
-                      <span className="mono" style={{ fontWeight: 600, fontSize: '0.88rem' }}>
-                        {formatMinutesShort(seg.durationMinutes)}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        aria-label={`Edit ${cat?.name || 'session'}`}
-                        onClick={() => openEditModal(seg.sessionId)}
-                      >
-                        <Edit3 size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm"
-                        aria-label={`Delete ${cat?.name || 'session'}`}
-                        onClick={() => void onDeleteSession(seg.sessionId)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </div>
+                  <button
+                    key={cat.id}
+                    id={`quick-cat-${cat.id}`}
+                    type="button"
+                    disabled={busy}
+                    className={`home-popover-item ${isSelected ? 'active' : ''}`}
+                    onClick={() => {
+                      setSelectedCategoryId(cat.id);
+                      setPickerOpen(false);
+                      if (activeSession) {
+                        if (activeSession.categoryId === cat.id) {
+                          playStopClick();
+                          void onStop({ note: liveNote });
+                        } else {
+                          playStartClick();
+                          setLiveNote('');
+                          void onStartOrSwitch(cat.id);
+                        }
+                      } else {
+                        playSoftTap();
+                      }
+                    }}
+                  >
+                    <span
+                      className="category-dot"
+                      style={{ width: 24, height: 24, borderRadius: 7, background: cat.color }}
+                    >
+                      <CategoryIcon name={cat.icon} size={13} />
+                    </span>
+                    <span>{cat.name}</span>
+                  </button>
                 );
               })}
             </div>
           )}
-        </section>
+        </div>
 
-        {/* Right column: Daily Intentions + Daily Missions Preview */}
-        <div className="stack-md">
-          <section className="surface stack-md" aria-label="Daily intentions">
-            <div className="row-between">
-              <div>
-                <h2 style={{ fontSize: '1.15rem' }}>Daily Intentions</h2>
-                <p className="muted">Optional 30-second check-in—flexible time is never failure.</p>
-              </div>
+        {/* Clean luminous live clock floating right over the forest canopy */}
+        <h1 className="home-zen-clock" aria-live="off">
+          {activeSession ? formatElapsedClock(elapsedMs) : '00:00:00'}
+        </h1>
+
+        {/* THE BIG SATISFYING TRANSPARENT TACTILE BUTTON */}
+        <div className="home-zen-cta">
+          {activeSession ? (
+            <TactileActionButton
+              id="btn-stop-timer"
+              variant="stop"
+              disabled={busy}
+              onClick={() => onStop({ note: liveNote })}
+            >
+              <Square size={22} fill="currentColor" />
+              Stop {currentCategory?.name || 'Activity'}
+            </TactileActionButton>
+          ) : (
+            <TactileActionButton
+              id="btn-quick-start-study"
+              variant="start"
+              disabled={busy}
+              onClick={() => onStartOrSwitch(currentCatId)}
+            >
+              <Play size={24} fill="currentColor" />
+              Start {currentCategory?.name || 'Study'}
+            </TactileActionButton>
+          )}
+        </div>
+
+        {/* Optional lightweight note input only when actively tracking */}
+        {activeSession && (
+          <input
+            type="text"
+            className="home-zen-note"
+            aria-label="Session note"
+            placeholder="Add a quiet note..."
+            value={liveNote}
+            onChange={(e) => setLiveNote(e.target.value)}
+            onBlur={() => {
+              if (liveNote !== (activeSession.note || '')) {
+                void onUpdateSession(activeSession.id, { note: liveNote });
+              }
+            }}
+          />
+        )}
+
+        {isUnusuallyLong && currentCategory && (
+          <div className="alert-banner" role="alert" style={{ maxWidth: 460 }}>
+            <div className="row-gap">
+              <AlertTriangle size={18} />
+              <span style={{ fontSize: '0.86rem' }}>
+                Long timer ({currentCategory.name}) — trim end time?
+              </span>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={openTrimModal}>
+              Trim &amp; Stop
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Quiet bottom dock pill to expand Today's Timeline & Intentions without cluttering the nature view */}
+      <div className="home-zen-footer">
+        <button
+          id="btn-toggle-today-drawer"
+          type="button"
+          className="home-glass-pill"
+          onClick={() => {
+            playSoftTap();
+            setDrawerOpen((o) => !o);
+          }}
+        >
+          <span>
+            Today · {formatMinutesShort(todayTotalMinutes)} · {todaySegments.length}{' '}
+            {todaySegments.length === 1 ? 'session' : 'sessions'} · +{profile.todayXpEarned} XP
+          </span>
+          {drawerOpen ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+        </button>
+      </div>
+
+      {/* Expandable Transparent Drawer for Today's Timeline, Gap Filler & Daily Intentions */}
+      {drawerOpen && (
+        <section className="home-today-drawer surface stack-md" aria-label="Today's timeline and intentions">
+          <div className="row-between">
+            <h2 style={{ fontSize: '1.15rem' }}>Today&apos;s Log &amp; Intentions</h2>
+            <div className="row-gap">
+              <button
+                id="btn-log-past-activity"
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => openManualModal()}
+              >
+                <Plus size={14} /> Log Past
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                aria-label="Close today's log"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid-2">
+            {/* Timeline */}
+            <div className="stack-sm">
+              <strong style={{ fontSize: '0.9rem' }}>Timeline ({todaySegments.length})</strong>
+              {timelineItems.length === 0 ? (
+                <p className="muted">Press Start above to record your first session today.</p>
+              ) : (
+                <div className="timeline-list" style={{ maxHeight: 250, overflowY: 'auto' }}>
+                  {timelineItems.map((row, idx) => {
+                    if (row.kind === 'gap') {
+                      return (
+                        <div key={`gap-${idx}`} className="timeline-gap">
+                          <span>
+                            Flexible gap · {formatMinutesShort(row.data.durationMinutes)}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => openManualModal(row.data.startTime, row.data.endTime)}
+                          >
+                            + Fill
+                          </button>
+                        </div>
+                      );
+                    }
+                    const seg = row.data;
+                    const cat = categoryMap.get(seg.categoryId);
+                    return (
+                      <div key={`${seg.sessionId}-${seg.startMs}`} className="timeline-row">
+                        <div className="row-gap" style={{ minWidth: 0 }}>
+                          <span className="category-dot" style={{ background: cat?.color || '#3ba65d' }}>
+                            <CategoryIcon name={cat?.icon || 'Leaf'} size={15} />
+                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <strong>{cat?.name || seg.categoryId}</strong>
+                            <div className="muted" style={{ fontSize: '0.78rem' }}>
+                              {formatTimeInTz(seg.startTime, profile.timezone)} –{' '}
+                              {seg.isActive ? 'Now' : formatTimeInTz(seg.endTime, profile.timezone)}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="row-gap" style={{ gap: 4 }}>
+                          <span className="mono" style={{ fontSize: '0.84rem', fontWeight: 600 }}>
+                            {formatMinutesShort(seg.durationMinutes)}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            aria-label="Edit session"
+                            onClick={() => openEditModal(seg.sessionId)}
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            aria-label="Delete session"
+                            onClick={() => void onDeleteSession(seg.sessionId)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <form onSubmit={handleAddPriority} className="row-gap" style={{ flexWrap: 'nowrap' }}>
-              <input
-                id="input-daily-priority"
-                type="text"
-                className="input"
-                placeholder="Add a gentle priority for today..."
-                value={newPriorityText}
-                onChange={(e) => setNewPriorityText(e.target.value)}
-                maxLength={120}
-              />
-              <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !newPriorityText.trim()}>
-                Add
-              </button>
-            </form>
-
-            {intentionsToday.priorities.length === 0 ? (
-              <p className="muted" style={{ fontSize: '0.84rem' }}>
-                No intentions set yet. Add 1–3 priorities or enjoy an open, flexible day.
-              </p>
-            ) : (
-              <div className="stack-sm">
+            {/* Daily Intentions */}
+            <div className="stack-sm">
+              <strong style={{ fontSize: '0.9rem' }}>Daily Intentions</strong>
+              <form onSubmit={handleAddPriority} className="row-gap" style={{ flexWrap: 'nowrap' }}>
+                <input
+                  id="input-daily-priority"
+                  type="text"
+                  className="input"
+                  placeholder="Add a gentle priority..."
+                  value={newPriorityText}
+                  onChange={(e) => setNewPriorityText(e.target.value)}
+                  maxLength={120}
+                />
+                <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !newPriorityText.trim()}>
+                  Add
+                </button>
+              </form>
+              <div className="stack-sm" style={{ maxHeight: 170, overflowY: 'auto' }}>
                 {intentionsToday.priorities.map((p) => (
-                  <div key={p.id} className="timeline-row" style={{ padding: '10px 12px' }}>
+                  <div key={p.id} className="timeline-row" style={{ padding: '8px 10px' }}>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
                       style={{
                         padding: 0,
-                        minHeight: 28,
+                        minHeight: 26,
                         justifyContent: 'flex-start',
                         textDecoration: p.completed ? 'line-through' : 'none',
-                        color: p.completed ? 'var(--ink-muted)' : 'var(--ink-primary)',
+                        opacity: p.completed ? 0.65 : 1,
                         flex: 1,
                       }}
                       onClick={() => void handleTogglePriority(p.id)}
                     >
                       <span
                         style={{
-                          width: 22,
-                          height: 22,
-                          borderRadius: 7,
-                          border: '1.5px solid var(--forest-600)',
-                          background: p.completed ? 'var(--forest-600)' : 'transparent',
+                          width: 20,
+                          height: 20,
+                          borderRadius: 6,
+                          border: '1.5px solid #8ef5a6',
+                          background: p.completed ? '#35a858' : 'transparent',
                           color: '#fff',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -530,9 +478,9 @@ export function HomePage({
                           flexShrink: 0,
                         }}
                       >
-                        {p.completed && <Check size={14} />}
+                        {p.completed && <Check size={13} />}
                       </span>
-                      <span style={{ textAlign: 'left' }}>{p.text}</span>
+                      <span>{p.text}</span>
                     </button>
                     <button
                       type="button"
@@ -540,20 +488,15 @@ export function HomePage({
                       aria-label="Remove intention"
                       onClick={() => void handleRemovePriority(p.id)}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 ))}
               </div>
-            )}
-
-            <div className="field">
-              <label htmlFor="daily-reflection">Evening reflection (optional)</label>
-              <textarea
-                id="daily-reflection"
-                className="textarea"
-                rows={2}
-                placeholder="One small thing that felt good today..."
+              <input
+                type="text"
+                className="input"
+                placeholder="Evening reflection (optional)..."
                 value={reflectionDraft}
                 onChange={(e) => setReflectionDraft(e.target.value)}
                 onBlur={() => {
@@ -563,60 +506,22 @@ export function HomePage({
                 }}
               />
             </div>
-          </section>
-
-          <section className="surface-sage stack-md" aria-label="Daily mission preview">
-            <div className="row-between">
-              <h2 style={{ fontSize: '1.1rem' }}>Daily Missions</h2>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => onNavigate('missions')}
-              >
-                View all <ArrowRight size={14} />
-              </button>
-            </div>
-            <div className="stack-sm">
-              {dailyMissions.map((m) => (
-                <div key={m.id} className="stack-sm" style={{ gap: 5 }}>
-                  <div className="row-between" style={{ fontSize: '0.86rem' }}>
-                    <strong>{m.title}</strong>
-                    <span className="muted">
-                      {m.currentValue}/{m.targetValue} {m.unit}
-                    </span>
-                  </div>
-                  <div className="progress-track">
-                    <div
-                      className={`progress-fill ${m.completed ? 'progress-fill-amber' : ''}`}
-                      style={{ width: `${m.progressPct}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        </section>
+      )}
 
       {/* Modal: Log Past Activity / Edit Session / Trim Forgotten Timer */}
       {modalMode && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Session editor">
           <form className="modal-card" onSubmit={handleModalSubmit}>
-            <h2 style={{ fontSize: '1.3rem' }}>
+            <h2 style={{ fontSize: '1.25rem' }}>
               {modalMode === 'trim'
                 ? 'Trim & Stop Running Timer'
                 : modalMode === 'edit'
                   ? 'Edit Activity Session'
                   : 'Log Past Activity'}
             </h2>
-            {modalMode === 'edit' && (
-              <p className="muted">
-                Manual edits keep your history honest without generating duplicate XP.
-              </p>
-            )}
-
             {formError && <div className="error-banner">{formError}</div>}
-
             {modalMode !== 'trim' && (
               <div className="field">
                 <label htmlFor="modal-category">Activity category</label>
@@ -634,7 +539,6 @@ export function HomePage({
                 </select>
               </div>
             )}
-
             {modalMode !== 'trim' && (
               <div className="field">
                 <label htmlFor="modal-start">Start time</label>
@@ -648,7 +552,6 @@ export function HomePage({
                 />
               </div>
             )}
-
             <div className="field">
               <label htmlFor="modal-end">
                 {modalMode === 'trim' ? 'Actual end time' : 'End time'}
@@ -662,7 +565,6 @@ export function HomePage({
                 onChange={(e) => setFormEnd(e.target.value)}
               />
             </div>
-
             {modalMode !== 'trim' && (
               <div className="field">
                 <label htmlFor="modal-note">Note (optional)</label>
@@ -676,17 +578,12 @@ export function HomePage({
                 />
               </div>
             )}
-
             <div className="row-between" style={{ marginTop: 6 }}>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setModalMode(null)}
-              >
+              <button type="button" className="btn btn-secondary" onClick={() => setModalMode(null)}>
                 Cancel
               </button>
               <button type="submit" className="btn btn-primary" disabled={busy}>
-                {modalMode === 'trim' ? 'Trim & Stop' : 'Save Session'}
+                Save
               </button>
             </div>
           </form>

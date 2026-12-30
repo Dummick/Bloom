@@ -55,7 +55,7 @@ export function Navigation({
             onClick={onToggleSound}
             style={{ padding: 8, borderRadius: '50%' }}
           >
-            {soundOn ? <Volume2 size={17} color="#2E5339" /> : <VolumeX size={17} color="#738479" />}
+            {soundOn ? <Volume2 size={17} color="#9ff0b6" /> : <VolumeX size={17} color="rgba(255,255,255,0.55)" />}
           </button>
         </div>
 
@@ -96,8 +96,8 @@ export function Navigation({
               <span className="live-dot" />
               Tracking Now
             </span>
-            <strong style={{ fontSize: '0.96rem', color: 'var(--forest-900)' }}>{activeCat.name}</strong>
-            <span className="mono" style={{ fontSize: '1.05rem', color: 'var(--forest-700)', fontWeight: 600 }}>
+            <strong style={{ fontSize: '0.96rem', color: '#ffffff' }}>{activeCat.name}</strong>
+            <span className="mono" style={{ fontSize: '1.05rem', color: '#9ff0b6', fontWeight: 600 }}>
               {elapsedLabel}
             </span>
           </button>
