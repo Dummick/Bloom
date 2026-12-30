@@ -1,5 +1,6 @@
-import { BarChart3, Clock, Compass, Flag, Home, User } from 'lucide-react';
+import { BarChart3, Clock, Compass, Flag, Home, User, Volume2, VolumeX } from 'lucide-react';
 import type { ActivityCategory, ActivitySession, PageId, UserProfile } from '../types/bloom';
+import { playSoftTap } from '../utils/sound';
 
 interface NavigationProps {
   activePage: PageId;
@@ -8,6 +9,8 @@ interface NavigationProps {
   activeSession: ActivitySession | null;
   categories: ActivityCategory[];
   elapsedLabel: string;
+  soundOn: boolean;
+  onToggleSound: () => void;
 }
 
 const NAV_ITEMS: { id: PageId; label: string; icon: typeof Home }[] = [
@@ -25,6 +28,8 @@ export function Navigation({
   activeSession,
   categories,
   elapsedLabel,
+  soundOn,
+  onToggleSound,
 }: NavigationProps) {
   const activeCat = activeSession
     ? categories.find((c) => c.id === activeSession.categoryId)
@@ -33,12 +38,25 @@ export function Navigation({
   return (
     <>
       <aside className="bloom-sidebar" aria-label="Primary navigation">
-        <div className="bloom-brand">
-          <img src="/bloom-icon.svg" alt="" className="bloom-brand-logo" />
-          <div>
-            <div className="bloom-brand-name">Bloom</div>
-            <div className="bloom-brand-tagline">Grow a little every day</div>
+        <div className="row-between" style={{ padding: '4px 6px' }}>
+          <div className="bloom-brand" style={{ padding: 0 }}>
+            <img src="/bloom-icon.svg" alt="" className="bloom-brand-logo" />
+            <div>
+              <div className="bloom-brand-name">Bloom</div>
+              <div className="bloom-brand-tagline">Grow a little every day</div>
+            </div>
           </div>
+          <button
+            id="btn-toggle-sound"
+            type="button"
+            className="btn btn-ghost btn-sm"
+            aria-label={soundOn ? 'Mute click sounds' : 'Enable click sounds'}
+            title={soundOn ? 'Click sounds on' : 'Click sounds muted'}
+            onClick={onToggleSound}
+            style={{ padding: 8, borderRadius: '50%' }}
+          >
+            {soundOn ? <Volume2 size={17} color="#2E5339" /> : <VolumeX size={17} color="#738479" />}
+          </button>
         </div>
 
         <nav className="bloom-nav-list">
@@ -52,7 +70,10 @@ export function Navigation({
                 id={`nav-desktop-${item.id}`}
                 className={`bloom-nav-btn ${isActive ? 'active' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
-                onClick={() => onNavigate(item.id)}
+                onClick={() => {
+                  playSoftTap();
+                  onNavigate(item.id);
+                }}
               >
                 <Icon size={19} aria-hidden="true" />
                 <span>{item.label}</span>
@@ -65,7 +86,10 @@ export function Navigation({
           <button
             type="button"
             className="bloom-sidebar-timer"
-            onClick={() => onNavigate('home')}
+            onClick={() => {
+              playSoftTap();
+              onNavigate('home');
+            }}
             title="Jump to active timer"
           >
             <span className="bloom-sidebar-timer-label">
@@ -104,7 +128,10 @@ export function Navigation({
         <button
           type="button"
           className="bloom-mobile-timer-bar"
-          onClick={() => onNavigate('home')}
+          onClick={() => {
+            playSoftTap();
+            onNavigate('home');
+          }}
           style={{ border: 'none' }}
         >
           <span className="row-gap" style={{ gap: 8 }}>
@@ -128,7 +155,10 @@ export function Navigation({
               id={`nav-mobile-${item.id}`}
               className={`bloom-mobile-nav-btn ${isActive ? 'active' : ''}`}
               aria-current={isActive ? 'page' : undefined}
-              onClick={() => onNavigate(item.id)}
+              onClick={() => {
+                playSoftTap();
+                onNavigate(item.id);
+              }}
             >
               <Icon size={20} aria-hidden="true" />
               <span>{item.label}</span>

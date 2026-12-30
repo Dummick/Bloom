@@ -4,8 +4,8 @@ import {
   ArrowRight,
   Check,
   Edit3,
+  Play,
   Plus,
-  Sparkles,
   Square,
   Trash2,
 } from 'lucide-react';
@@ -17,6 +17,8 @@ import type {
   PageId,
 } from '../types/bloom';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { TactileActionButton } from '../components/TactileActionButton';
+import { playStartClick, playStopClick } from '../utils/sound';
 import {
   formatElapsedClock,
   formatMinutesShort,
@@ -66,6 +68,7 @@ export function HomePage({
     : undefined;
 
   const [liveNote, setLiveNote] = useState(activeSession?.note || '');
+  const [clickedTileId, setClickedTileId] = useState<string | null>(null);
   const [newPriorityText, setNewPriorityText] = useState('');
   const [reflectionDraft, setReflectionDraft] = useState(intentionsToday.reflection || '');
 
@@ -198,8 +201,37 @@ export function HomePage({
         </div>
       </header>
 
-      {/* Active Activity & Live Timer Hero */}
+      {/* Active Activity & Live Timer Hero nestled in forest & stream scenery */}
       <section className={`timer-hero ${activeSession ? '' : 'idle'}`} aria-label="Current activity timer">
+        <svg
+          className="timer-hero-scenery"
+          viewBox="0 0 900 220"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          {/* Soft pine treeline silhouette */}
+          <g opacity={activeSession ? '0.18' : '0.12'}>
+            <path d="M24 220 L58 128 L92 220 Z" fill={activeSession ? '#DCECE3' : '#2E5339'} />
+            <path d="M68 220 L94 148 L120 220 Z" fill={activeSession ? '#A6C4AA' : '#4D7C5B'} />
+            <path d="M760 220 L798 118 L836 220 Z" fill={activeSession ? '#DCECE3' : '#2E5339'} />
+            <path d="M815 220 L846 142 L877 220 Z" fill={activeSession ? '#A6C4AA' : '#4D7C5B'} />
+          </g>
+          {/* Winding sparkling stream ribbon across bottom edge */}
+          <path
+            d="M0 198 Q180 170 390 196 T790 184 L900 176 L900 220 L0 220 Z"
+            fill={activeSession ? 'rgba(130, 193, 209, 0.2)' : 'rgba(93, 156, 176, 0.16)'}
+          />
+          <path
+            className="stream-ripple"
+            d="M30 206 Q200 186 410 206 T860 194"
+            stroke={activeSession ? 'rgba(231, 245, 248, 0.35)' : 'rgba(255, 255, 255, 0.65)'}
+            strokeWidth="2.5"
+            strokeDasharray="24 32"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+
         <div className="stack-sm" style={{ flex: '1 1 280px' }}>
           <div className="row-gap">
             {activeSession ? (
@@ -240,7 +272,7 @@ export function HomePage({
                 {activeCategory ? activeCategory.name : 'Nothing running right now'}
               </h2>
               {!activeSession && (
-                <p className="muted">Tap any activity below to start tracking immediately.</p>
+                <p className="muted">Press Start or tap any woodland activity tile below.</p>
               )}
             </div>
           </div>
@@ -262,33 +294,31 @@ export function HomePage({
           )}
         </div>
 
-        <div className="stack-sm" style={{ alignItems: 'flex-end' }}>
+        <div className="stack-sm" style={{ alignItems: 'flex-end', gap: 14 }}>
           <div className="timer-clock" aria-live="off">
             {activeSession ? formatElapsedClock(elapsedMs) : '00:00:00'}
           </div>
           <div className="row-gap">
             {activeSession ? (
-              <button
+              <TactileActionButton
                 id="btn-stop-timer"
-                type="button"
-                className="btn btn-amber"
+                variant="stop"
                 disabled={busy}
-                onClick={() => void onStop({ note: liveNote })}
+                onClick={() => onStop({ note: liveNote })}
               >
-                <Square size={16} fill="currentColor" />
+                <Square size={17} fill="currentColor" />
                 Stop Activity
-              </button>
+              </TactileActionButton>
             ) : (
-              <button
+              <TactileActionButton
                 id="btn-quick-start-study"
-                type="button"
-                className="btn btn-primary"
+                variant="start"
                 disabled={busy}
-                onClick={() => void onStartOrSwitch(categories[0]?.id || 'study')}
+                onClick={() => onStartOrSwitch(categories[0]?.id || 'study')}
               >
-                <Sparkles size={16} />
+                <Play size={18} fill="currentColor" />
                 Start {categories[0]?.name || 'Study'}
-              </button>
+              </TactileActionButton>
             )}
           </div>
         </div>
@@ -335,17 +365,22 @@ export function HomePage({
         <div className="category-grid">
           {categories.map((cat) => {
             const isCurrent = activeSession?.categoryId === cat.id;
+            const isClicked = clickedTileId === cat.id;
             return (
               <button
                 key={cat.id}
                 id={`quick-cat-${cat.id}`}
                 type="button"
                 disabled={busy}
-                className={`category-tile ${isCurrent ? 'active' : ''}`}
+                className={`category-tile ${isCurrent ? 'active' : ''} ${isClicked ? 'just-clicked' : ''}`}
                 onClick={() => {
+                  setClickedTileId(cat.id);
+                  window.setTimeout(() => setClickedTileId((prev) => (prev === cat.id ? null : prev)), 190);
                   if (isCurrent) {
+                    playStopClick();
                     void onStop({ note: liveNote });
                   } else {
+                    playStartClick();
                     setLiveNote('');
                     void onStartOrSwitch(cat.id);
                   }

@@ -270,7 +270,7 @@ export function WorldPage({
               zIndex: 10,
             }}
           >
-            {/* Island Terrain SVG */}
+            {/* Island Terrain SVG with lush meadow, winding stream, and sunlit path */}
             <svg viewBox="0 0 360 295" style={{ width: '100%', height: '100%', overflow: 'visible' }} aria-hidden="true">
               {/* Water foam halo */}
               <ellipse cx="180" cy="172" rx="164" ry="104" fill="rgba(252,249,242,0.34)" />
@@ -280,13 +280,31 @@ export function WorldPage({
                 fill="#8A6A4E"
               />
               {/* Main lush grass meadow */}
-              <ellipse cx="180" cy="154" rx="154" ry="96" fill="#6D9B69" />
-              <ellipse cx="176" cy="146" rx="134" ry="78" fill="#82B07A" />
+              <ellipse cx="180" cy="154" rx="154" ry="96" fill="#689864" />
+              <ellipse cx="176" cy="146" rx="134" ry="78" fill="#7EAE76" />
+              {/* Winding sparkling island brook flowing into the cove */}
+              <path
+                d="M210 66 C198 96, 224 126, 206 156 C188 184, 218 214, 236 244"
+                stroke="#63A3B6"
+                strokeWidth="16"
+                strokeLinecap="round"
+                fill="none"
+                opacity="0.88"
+              />
+              <path
+                className="stream-ripple"
+                d="M210 68 C198 98, 224 126, 206 156 C188 184, 218 214, 236 242"
+                stroke="#E4F4F7"
+                strokeWidth="3"
+                strokeDasharray="12 16"
+                strokeLinecap="round"
+                fill="none"
+              />
               {/* Winding sunlit dirt path */}
               <path
-                d="M110 198 Q155 162 195 168 T252 138"
+                d="M96 198 Q144 164 184 168 T248 134"
                 stroke="#DFCAA7"
-                strokeWidth="15"
+                strokeWidth="14"
                 strokeLinecap="round"
                 fill="none"
                 opacity="0.72"
