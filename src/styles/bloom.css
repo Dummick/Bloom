@@ -256,28 +256,72 @@ a:focus-visible {
 }
 
 /* =========================================================
-   FLOATING CLEAR-BUBBLE SHELL & NAVIGATION
+   FLOATING HIDEABLE CLEAR-BUBBLE SHELL & NAVIGATION
    ========================================================= */
 .bloom-shell {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
 }
 
-/* No solid sidebar wall — floating individual transparent glass bubbles */
+.sidebar-reopen-dock {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-reopen-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 24, 16, 0.22);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1.5px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: var(--bubble-shadow);
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.sidebar-reopen-bubble:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Slimmer floating bubble sidebar that collapses cleanly to 0 width */
 .bloom-sidebar {
-  width: var(--sidebar-width);
+  width: 204px;
   flex-shrink: 0;
   background: transparent;
-  padding: 20px 14px;
+  padding: 16px 10px 16px 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   z-index: 30;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, opacity 0.22s ease, transform 0.28s ease;
+}
+
+.bloom-sidebar.is-hidden {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  transform: translateX(-28px);
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .bloom-sidebar > .row-between:first-child {
@@ -285,59 +329,59 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid var(--border-soft);
-  border-radius: 26px;
-  padding: 10px 12px !important;
+  border-radius: 24px;
+  padding: 8px 10px !important;
   box-shadow: var(--bubble-shadow);
 }
 
 .bloom-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .bloom-brand-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
   box-shadow: var(--shadow-sm);
 }
 
 .bloom-brand-name {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.14rem;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.05;
 }
 
 .bloom-brand-tagline {
-  font-size: 0.7rem;
-  color: rgba(240, 255, 245, 0.88);
+  font-size: 0.66rem;
+  color: rgba(240, 255, 245, 0.86);
 }
 
 .bloom-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .bloom-nav-btn {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  padding: 11px 16px;
+  padding: 9px 14px;
   border-radius: var(--radius-pill);
   border: 1.5px solid rgba(255, 255, 255, 0.3);
   background: rgba(12, 26, 18, 0.16);
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
   text-align: left;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.38);
   transition: background-color 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
 }
 
@@ -349,7 +393,7 @@ a:focus-visible {
 .bloom-nav-btn.active {
   background: rgba(46, 178, 86, 0.36);
   border-color: rgba(188, 255, 206, 0.65);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.56);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.56);
 }
 
 .bloom-sidebar-timer {
@@ -357,11 +401,11 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid var(--border-soft);
-  border-radius: 26px;
-  padding: 12px 15px;
+  border-radius: 22px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   text-align: left;
   color: #ffffff;
   box-shadow: var(--bubble-shadow);
@@ -371,7 +415,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -398,19 +442,19 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid var(--border-soft);
-  border-radius: 26px;
-  padding: 14px;
+  border-radius: 22px;
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   box-shadow: var(--bubble-shadow);
 }
 
 .bloom-main {
   flex: 1;
   min-width: 0;
-  padding: 46px 32px 44px;
-  max-width: 1220px;
+  padding: 44px 22px 28px;
+  max-width: 1120px;
   margin: 0 auto;
   width: 100%;
 }
@@ -425,11 +469,12 @@ a:focus-visible {
 }
 
 @media (max-width: 880px) {
-  .bloom-sidebar {
+  .bloom-sidebar,
+  .sidebar-reopen-dock {
     display: none;
   }
   .bloom-main {
-    padding: 46px 14px calc(var(--mobile-nav-height) + 32px);
+    padding: 44px 12px calc(var(--mobile-nav-height) + 22px);
   }
   .bloom-mobile-nav {
     display: grid;
@@ -812,12 +857,12 @@ a:focus-visible {
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding: 16px 24px;
-  border-radius: 34px;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 11px 18px;
+  border-radius: 30px;
   background: var(--bubble-bg);
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
@@ -826,16 +871,16 @@ a:focus-visible {
 }
 
 .page-title {
-  font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   font-weight: 600;
   line-height: 1.15;
   color: #ffffff;
 }
 
 .page-subtitle {
-  margin-top: 4px;
-  color: rgba(248, 255, 250, 0.92);
-  font-size: 0.92rem;
+  margin-top: 2px;
+  color: rgba(248, 255, 250, 0.9);
+  font-size: 0.85rem;
 }
 
 .surface {
@@ -843,8 +888,8 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  padding: 22px;
+  border-radius: 28px;
+  padding: 16px 18px;
   box-shadow: var(--bubble-shadow);
 }
 
@@ -853,8 +898,8 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid rgba(255, 255, 255, 0.36);
-  border-radius: var(--radius-lg);
-  padding: 20px;
+  border-radius: 28px;
+  padding: 16px 18px;
   box-shadow: var(--bubble-shadow);
 }
 
@@ -863,8 +908,8 @@ a:focus-visible {
   backdrop-filter: var(--bubble-blur);
   -webkit-backdrop-filter: var(--bubble-blur);
   border: 1.5px solid rgba(188, 255, 206, 0.34);
-  border-radius: 28px;
-  padding: 18px;
+  border-radius: 24px;
+  padding: 14px 16px;
   box-shadow: var(--bubble-shadow);
 }
 

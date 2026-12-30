@@ -29,6 +29,25 @@ export function App() {
   const [toast, setToast] = useState('');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [sidebarHidden, setSidebarHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem('bloom_sidebar_hidden') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarHidden((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('bloom_sidebar_hidden', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const handleToggleSound = useCallback(() => {
     setSoundOn((prev) => {
@@ -185,6 +204,8 @@ export function App() {
           elapsedLabel={formatElapsedClock(elapsedMs)}
           soundOn={soundOn}
           onToggleSound={handleToggleSound}
+          sidebarHidden={sidebarHidden}
+          onToggleSidebar={handleToggleSidebar}
         />
 
         <main className="bloom-main">

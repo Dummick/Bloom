@@ -1,4 +1,15 @@
-import { BarChart3, Clock, Compass, Flag, Home, User, Volume2, VolumeX } from 'lucide-react';
+import {
+  BarChart3,
+  Clock,
+  Compass,
+  Flag,
+  Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import type { ActivityCategory, ActivitySession, PageId, UserProfile } from '../types/bloom';
 import { playSoftTap } from '../utils/sound';
 
@@ -11,6 +22,8 @@ interface NavigationProps {
   elapsedLabel: string;
   soundOn: boolean;
   onToggleSound: () => void;
+  sidebarHidden: boolean;
+  onToggleSidebar: () => void;
 }
 
 const NAV_ITEMS: { id: PageId; label: string; icon: typeof Home }[] = [
@@ -30,6 +43,8 @@ export function Navigation({
   elapsedLabel,
   soundOn,
   onToggleSound,
+  sidebarHidden,
+  onToggleSidebar,
 }: NavigationProps) {
   const activeCat = activeSession
     ? categories.find((c) => c.id === activeSession.categoryId)
@@ -37,26 +52,79 @@ export function Navigation({
 
   return (
     <>
-      <aside className="bloom-sidebar" aria-label="Primary navigation">
-        <div className="row-between" style={{ padding: '4px 6px' }}>
-          <div className="bloom-brand" style={{ padding: 0 }}>
-            <img src="/bloom-icon.svg" alt="" className="bloom-brand-logo" />
-            <div>
-              <div className="bloom-brand-name">Bloom</div>
-              <div className="bloom-brand-tagline">Grow a little every day</div>
-            </div>
-          </div>
+      {/* Floating top-left clear glass toggle bubble when sidebar is hidden */}
+      {sidebarHidden && (
+        <div className="sidebar-reopen-dock">
           <button
-            id="btn-toggle-sound"
+            id="btn-show-sidebar"
             type="button"
-            className="btn btn-ghost btn-sm"
+            className="sidebar-reopen-bubble"
+            aria-label="Show navigation bar"
+            title="Show navigation bar"
+            onClick={() => {
+              playSoftTap();
+              onToggleSidebar();
+            }}
+          >
+            <PanelLeftOpen size={17} />
+            <span>Menu</span>
+            {activeSession && <span className="live-dot" />}
+          </button>
+
+          <button
+            id="btn-toggle-sound-mini"
+            type="button"
+            className="sidebar-reopen-bubble"
             aria-label={soundOn ? 'Mute click sounds' : 'Enable click sounds'}
             title={soundOn ? 'Click sounds on' : 'Click sounds muted'}
             onClick={onToggleSound}
-            style={{ padding: 8, borderRadius: '50%' }}
+            style={{ padding: '7px 9px' }}
           >
-            {soundOn ? <Volume2 size={17} color="#9ff0b6" /> : <VolumeX size={17} color="rgba(255,255,255,0.55)" />}
+            {soundOn ? <Volume2 size={15} color="#9ff0b6" /> : <VolumeX size={15} color="rgba(255,255,255,0.6)" />}
           </button>
+        </div>
+      )}
+
+      <aside
+        className={`bloom-sidebar ${sidebarHidden ? 'is-hidden' : ''}`}
+        aria-label="Primary navigation"
+        aria-hidden={sidebarHidden}
+      >
+        <div className="row-between" style={{ padding: '8px 10px', gap: 6 }}>
+          <div className="bloom-brand" style={{ padding: 0, gap: 8 }}>
+            <img src="/bloom-icon.svg" alt="" className="bloom-brand-logo" />
+            <div>
+              <div className="bloom-brand-name">Bloom</div>
+              <div className="bloom-brand-tagline">Grow daily</div>
+            </div>
+          </div>
+          <div className="row-gap" style={{ gap: 2 }}>
+            <button
+              id="btn-toggle-sound"
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-label={soundOn ? 'Mute click sounds' : 'Enable click sounds'}
+              title={soundOn ? 'Click sounds on' : 'Click sounds muted'}
+              onClick={onToggleSound}
+              style={{ padding: 6, minHeight: 30, borderRadius: '50%' }}
+            >
+              {soundOn ? <Volume2 size={15} color="#9ff0b6" /> : <VolumeX size={15} color="rgba(255,255,255,0.55)" />}
+            </button>
+            <button
+              id="btn-hide-sidebar"
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-label="Hide navigation bar"
+              title="Hide sidebar for full-screen view"
+              onClick={() => {
+                playSoftTap();
+                onToggleSidebar();
+              }}
+              style={{ padding: 6, minHeight: 30, borderRadius: '50%' }}
+            >
+              <PanelLeftClose size={16} />
+            </button>
+          </div>
         </div>
 
         <nav className="bloom-nav-list">
@@ -75,7 +143,7 @@ export function Navigation({
                   onNavigate(item.id);
                 }}
               >
-                <Icon size={19} aria-hidden="true" />
+                <Icon size={17} aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
             );
@@ -94,10 +162,10 @@ export function Navigation({
           >
             <span className="bloom-sidebar-timer-label">
               <span className="live-dot" />
-              Tracking Now
+              Tracking
             </span>
-            <strong style={{ fontSize: '0.96rem', color: '#ffffff' }}>{activeCat.name}</strong>
-            <span className="mono" style={{ fontSize: '1.05rem', color: '#9ff0b6', fontWeight: 600 }}>
+            <strong style={{ fontSize: '0.9rem', color: '#ffffff' }}>{activeCat.name}</strong>
+            <span className="mono" style={{ fontSize: '0.98rem', color: '#9ff0b6', fontWeight: 600 }}>
               {elapsedLabel}
             </span>
           </button>
@@ -105,20 +173,20 @@ export function Navigation({
 
         <div className="bloom-sidebar-footer">
           <div className="row-between">
-            <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--forest-900)' }}>
-              Lv. {profile.levelInfo.level} · {profile.levelInfo.title}
+            <span style={{ fontWeight: 700, fontSize: '0.82rem', color: '#ffffff' }}>
+              Lv. {profile.levelInfo.level}
             </span>
             <span className="pill pill-amber">{profile.totalXp} XP</span>
           </div>
-          <div className="progress-track" aria-label={`Level progress ${profile.levelInfo.progressPct}%`}>
+          <div className="progress-track" style={{ height: 6 }} aria-label={`Level progress ${profile.levelInfo.progressPct}%`}>
             <div className="progress-fill" style={{ width: `${profile.levelInfo.progressPct}%` }} />
           </div>
-          <div className="row-between muted" style={{ fontSize: '0.76rem' }}>
-            <span>{profile.streakDays}-day streak</span>
+          <div className="row-between muted" style={{ fontSize: '0.72rem' }}>
+            <span>{profile.streakDays}d streak</span>
             <span>
               {profile.levelInfo.isMaxLevel
-                ? 'Max level'
-                : `${profile.levelInfo.neededForNext} XP to Lv. ${profile.levelInfo.level + 1}`}
+                ? 'Max'
+                : `${profile.levelInfo.neededForNext} XP left`}
             </span>
           </div>
         </div>
@@ -160,7 +228,7 @@ export function Navigation({
                 onNavigate(item.id);
               }}
             >
-              <Icon size={20} aria-hidden="true" />
+              <Icon size={19} aria-hidden="true" />
               <span>{item.label}</span>
             </button>
           );
